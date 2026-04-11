@@ -1,0 +1,13 @@
+# Devcontainer secrets
+.devcontainer/.env
+
+# Node
+node_modules/
+dist/
+*.js.map
+
+# n8n data
+.n8n/
+
+# OS
+.DS_Store
