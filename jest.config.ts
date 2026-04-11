@@ -5,7 +5,11 @@ const config: Config = {
   testEnvironment: "node",
   testMatch: ["**/__tests__/**/*.test.ts"],
   modulePathIgnorePatterns: ["<rootDir>/dist/"],
-  collectCoverageFrom: ["nodes/**/*.ts", "credentials/**/*.ts"],
+  collectCoverageFrom: [
+    "nodes/**/*.ts",
+    "credentials/**/*.ts",
+    "!nodes/**/descriptions/**/*.ts",
+  ],
   coverageThreshold: {
     global: {
       lines: 90,

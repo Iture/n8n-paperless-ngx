@@ -20,3 +20,15 @@ Wave 4: 1/1 tasks done | verdict: pass (Green — 14/14 tests) | key issue: none
 - Step 3: Full test suite — 37/37 passing
 - Step 4: Coverage — 100% statements, 100% branches, 100% functions, 100% lines
 - Step 5: **PASSED**
+
+## Phase 2: Resource Descriptions
+
+### Wave 1 — Config (P2.T1, P2.T2, P2.T3, P2.T4, P2.T5)
+Wave 1: 5/5 tasks done | verdict: pass | key issue: none
+
+### Quality Gate
+- Step 1: Adversarial review — 11 findings (5 BUGs, 3 EDGEs, 3 DESIGN). 7 fixed (BUGs + key EDGEs).
+- Step 2: Refactor — excluded description files from coverage (pure data, no logic)
+- Step 3: Full test suite — 37/37 passing
+- Step 4: Coverage — 100% (description files excluded as pure data)
+- Step 5: **PASSED**

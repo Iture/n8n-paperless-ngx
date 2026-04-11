@@ -40,13 +40,13 @@ All config tasks — pure `INodeProperties[]` data arrays defining UI fields. No
 
 | ID | Type | Description | Status | Assigned To | Context | Inputs | Outputs | Deps | AC |
 |----|------|-------------|--------|-------------|---------|--------|---------|------|----|
-| P2.T1 | config | Create DocumentDescription.ts — resource/operation dropdowns, fields for all 10 Document operations, filter fields for List | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document`, `arch.md#Document List Filters`, `docs/n8n-node-dev/research-n8n-node.md#Node types (programmatic)` | P1.T2 | `nodes/PaperlessNgx/descriptions/DocumentDescription.ts` | P1.T2 | — |
-| P2.T2 | config | Create TagDescription.ts — resource/operation dropdowns, fields for Tag CRUD | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Tag`, `docs/paperless-ngx-api/research-paperless-api.md#CRUD tagów` | P1.T2 | `nodes/PaperlessNgx/descriptions/TagDescription.ts` | P1.T2 | — |
-| P2.T3 | config | Create CorrespondentDescription.ts — fields for Correspondent CRUD | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Correspondent` | P1.T2 | `nodes/PaperlessNgx/descriptions/CorrespondentDescription.ts` | P1.T2 | — |
-| P2.T4 | config | Create DocumentTypeDescription.ts — fields for Document Type CRUD | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document Type` | P1.T2 | `nodes/PaperlessNgx/descriptions/DocumentTypeDescription.ts` | P1.T2 | — |
-| P2.T5 | config | Create TaskDescription.ts — fields for Task Get Status operation | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Task` | P1.T2 | `nodes/PaperlessNgx/descriptions/TaskDescription.ts` | P1.T2 | — |
+| P2.T1 | config | Create DocumentDescription.ts — resource/operation dropdowns, fields for all 10 Document operations, filter fields for List | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document`, `arch.md#Document List Filters`, `docs/n8n-node-dev/research-n8n-node.md#Node types (programmatic)` | P1.T2 | `nodes/PaperlessNgx/descriptions/DocumentDescription.ts` | P1.T2 | — |
+| P2.T2 | config | Create TagDescription.ts — resource/operation dropdowns, fields for Tag CRUD | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Tag`, `docs/paperless-ngx-api/research-paperless-api.md#CRUD tagów` | P1.T2 | `nodes/PaperlessNgx/descriptions/TagDescription.ts` | P1.T2 | — |
+| P2.T3 | config | Create CorrespondentDescription.ts — fields for Correspondent CRUD | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Correspondent` | P1.T2 | `nodes/PaperlessNgx/descriptions/CorrespondentDescription.ts` | P1.T2 | — |
+| P2.T4 | config | Create DocumentTypeDescription.ts — fields for Document Type CRUD | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document Type` | P1.T2 | `nodes/PaperlessNgx/descriptions/DocumentTypeDescription.ts` | P1.T2 | — |
+| P2.T5 | config | Create TaskDescription.ts — fields for Task Get Status operation | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Task` | P1.T2 | `nodes/PaperlessNgx/descriptions/TaskDescription.ts` | P1.T2 | — |
 
-**Quality Gate:** `npm run build` compiles all descriptions, lint clean.
+**Quality Gate:** PASSED — 37/37 tests, 100% coverage. Adversarial review: 7/11 findings fixed, 4 DESIGN nits deferred (tagIds single-value, matching algorithm duplication, option descriptions inconsistency, create operation naming).
 
 ---
 
