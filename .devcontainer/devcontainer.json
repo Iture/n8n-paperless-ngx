@@ -3,7 +3,9 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
-  "forwardPorts": [5678],
+  "forwardPorts": [
+    5678
+  ],
   "portsAttributes": {
     "5678": {
       "label": "n8n dev",
@@ -15,7 +17,7 @@
   },
   "remoteUser": "node",
   "mounts": [
-    "source=${localEnv:HOME}/.claude,target=/home/node/.claude,type=bind,readonly"
+    "source=${localEnv:HOME}/.claude,target=/home/node/.claude,type=bind"
   ],
   "postCreateCommand": "npm install",
   "customizations": {

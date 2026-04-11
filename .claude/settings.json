@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(typescript)",
+      "Skill(typescript:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm test:*)",
+      "Bash(npx jest:*)",
+      "Bash(npx eslint:*)"
+    ]
+  }
+}
