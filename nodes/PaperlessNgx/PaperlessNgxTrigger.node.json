@@ -1,0 +1,21 @@
+{
+  "node": "n8n-nodes-paperless-ngx.paperlessNgxTrigger",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["Data & Storage"],
+  "subcategories": {
+    "Data & Storage": ["Documents"]
+  },
+  "resources": {
+    "primaryDocumentation": [
+      {
+        "url": "https://github.com/kapturm/n8n-nodes-paperless-ngx#readme"
+      }
+    ],
+    "credentialDocumentation": [
+      {
+        "url": "https://github.com/kapturm/n8n-nodes-paperless-ngx#credentials"
+      }
+    ]
+  }
+}
