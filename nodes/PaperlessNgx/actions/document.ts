@@ -16,6 +16,7 @@ const UPLOAD_FIELD_MAP: Record<string, string> = {
 
 /** Milliseconds to wait between poll attempts. */
 function sleep(ms: number): Promise<void> {
+  // eslint-disable-next-line @n8n/community-nodes/no-restricted-globals -- polling delay for upload-and-wait, no n8n helper available
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 

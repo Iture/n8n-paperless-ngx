@@ -8,6 +8,7 @@ import type {
 export class PaperlessNgxApi implements ICredentialType {
 	name = 'paperlessNgxApi';
 	displayName = 'Paperless-ngx API';
+	icon = { light: 'file:paperless-ngx.svg', dark: 'file:paperless-ngx.svg' } as const;
 	documentationUrl = 'https://github.com/kapturm/n8n-nodes-paperless-ngx#readme';
 
 	properties: INodeProperties[] = [

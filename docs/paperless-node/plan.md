@@ -56,14 +56,14 @@ The most complex resource: CRUD + binary upload/download + async task polling.
 
 | ID | Type | Description | Status | Assigned To | Context | Inputs | Outputs | Deps | AC |
 |----|------|-------------|--------|-------------|---------|--------|---------|------|----|
-| P3.T1 | test | Write failing tests for document CRUD actions (list with pagination + filters, get by ID, create/update via PATCH, delete) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document` (List/Get/Create/Update/Delete rows), `arch.md#Document List Filters` | P1.T7 | `__tests__/nodes/PaperlessNgx/actions/document.test.ts` | P1.T7 | 2,3,4,5 |
-| P3.T2 | impl | Implement document CRUD actions (list, get, create, update, delete) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document`, `docs/paperless-ngx-api/research-paperless-api.md#CRUD dokumentów` | P3.T1 | `nodes/PaperlessNgx/actions/document.ts` | P3.T1, P1.T7 | 2,3,4,5 |
-| P3.T3 | test | Write failing tests for document upload (multipart FormData construction, task UUID return) and upload-and-wait (poll loop: pending→success, failure, timeout) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document` (Upload/Upload and Wait rows), `arch.md#Sequence Diagrams > Upload and Wait`, `docs/paperless-ngx-api/research-paperless-api.md#Upload dokumentów` | P3.T2 | `__tests__/nodes/PaperlessNgx/actions/document.upload.test.ts` | P3.T2 | 6,7,8 |
-| P3.T4 | impl | Implement document upload and upload-and-wait actions (multipart, task polling loop) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document` (Upload rows), `arch.md#Sequence Diagrams > Upload and Wait` | P3.T3 | updated `nodes/PaperlessNgx/actions/document.ts` | P3.T3 | 6,7,8 |
-| P3.T5 | test | Write failing tests for document download (archived + original, arraybuffer → IBinaryData) and thumbnail (webp binary) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document` (Download/Thumbnail rows), `arch.md#Data Flow Diagram > Binary data paths` | P3.T2 | `__tests__/nodes/PaperlessNgx/actions/document.download.test.ts` | P3.T2 | 9 |
-| P3.T6 | impl | Implement document download and thumbnail actions (arraybuffer response, prepareBinaryData) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document` (Download rows), `docs/n8n-node-dev/research-n8n-node.md#Binary data` | P3.T5 | updated `nodes/PaperlessNgx/actions/document.ts` | P3.T5 | 9 |
+| P3.T1 | test | Write failing tests for document CRUD actions (list with pagination + filters, get by ID, create/update via PATCH, delete) | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document` (List/Get/Create/Update/Delete rows), `arch.md#Document List Filters` | P1.T7 | `__tests__/nodes/PaperlessNgx/actions/document.test.ts` | P1.T7 | 2,3,4,5 |
+| P3.T2 | impl | Implement document CRUD actions (list, get, create, update, delete) | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document`, `docs/paperless-ngx-api/research-paperless-api.md#CRUD dokumentów` | P3.T1 | `nodes/PaperlessNgx/actions/document.ts` | P3.T1, P1.T7 | 2,3,4,5 |
+| P3.T3 | test | Write failing tests for document upload (multipart FormData construction, task UUID return) and upload-and-wait (poll loop: pending→success, failure, timeout) | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document` (Upload/Upload and Wait rows), `arch.md#Sequence Diagrams > Upload and Wait`, `docs/paperless-ngx-api/research-paperless-api.md#Upload dokumentów` | P3.T2 | `__tests__/nodes/PaperlessNgx/actions/document.upload.test.ts` | P3.T2 | 6,7,8 |
+| P3.T4 | impl | Implement document upload and upload-and-wait actions (multipart, task polling loop) | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document` (Upload rows), `arch.md#Sequence Diagrams > Upload and Wait` | P3.T3 | updated `nodes/PaperlessNgx/actions/document.ts` | P3.T3 | 6,7,8 |
+| P3.T5 | test | Write failing tests for document download (archived + original, arraybuffer → IBinaryData) and thumbnail (webp binary) | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document` (Download/Thumbnail rows), `arch.md#Data Flow Diagram > Binary data paths` | P3.T2 | `__tests__/nodes/PaperlessNgx/actions/document.download.test.ts` | P3.T2 | 9 |
+| P3.T6 | impl | Implement document download and thumbnail actions (arraybuffer response, prepareBinaryData) | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Document` (Download rows), `docs/n8n-node-dev/research-n8n-node.md#Binary data` | P3.T5 | updated `nodes/PaperlessNgx/actions/document.ts` | P3.T5 | 9 |
 
-**Quality Gate:** `npm test` passes all document action tests, `npm run build` compiles, lint clean.
+**Quality Gate:** PASSED — 147/147 tests, branches 91%, statements 98.5%. Adversarial review: 9 findings (4 BUGs, 4 EDGEs, 1 DESIGN). All BUGs + 3 EDGEs fixed. +13 tests added for coverage gaps.
 
 ---
 
@@ -73,14 +73,14 @@ Tag, Correspondent, DocumentType, and Task — all standard CRUD.
 
 | ID | Type | Description | Status | Assigned To | Context | Inputs | Outputs | Deps | AC |
 |----|------|-------------|--------|-------------|---------|--------|---------|------|----|
-| P4.T1 | test | Write failing tests for tag CRUD actions (list, get, create with color/parent, update, delete) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Tag`, `docs/paperless-ngx-api/research-paperless-api.md#CRUD tagów` | P1.T7 | `__tests__/nodes/PaperlessNgx/actions/tag.test.ts` | P1.T7 | 10 |
-| P4.T2 | impl | Implement tag CRUD actions | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Tag` | P4.T1 | `nodes/PaperlessNgx/actions/tag.ts` | P4.T1, P1.T7 | 10 |
-| P4.T3 | test | Write failing tests for correspondent and documentType CRUD actions | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Correspondent`, `arch.md#API Contracts > Document Type` | P1.T7 | `__tests__/nodes/PaperlessNgx/actions/correspondent.test.ts`, `__tests__/nodes/PaperlessNgx/actions/documentType.test.ts` | P1.T7 | 10 |
-| P4.T4 | impl | Implement correspondent and documentType CRUD actions | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Correspondent`, `arch.md#API Contracts > Document Type` | P4.T3 | `nodes/PaperlessNgx/actions/correspondent.ts`, `nodes/PaperlessNgx/actions/documentType.ts` | P4.T3, P1.T7 | 10 |
-| P4.T5 | test | Write failing tests for task getStatus action (query param construction, response mapping) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Task` | P1.T7 | `__tests__/nodes/PaperlessNgx/actions/task.test.ts` | P1.T7 | 11 |
-| P4.T6 | impl | Implement task getStatus action | pending | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Task` | P4.T5 | `nodes/PaperlessNgx/actions/task.ts` | P4.T5, P1.T7 | 11 |
+| P4.T1 | test | Write failing tests for tag CRUD actions (list, get, create with color/parent, update, delete) | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Tag`, `docs/paperless-ngx-api/research-paperless-api.md#CRUD tagów` | P1.T7 | `__tests__/nodes/PaperlessNgx/actions/tag.test.ts` | P1.T7 | 10 |
+| P4.T2 | impl | Implement tag CRUD actions | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Tag` | P4.T1 | `nodes/PaperlessNgx/actions/tag.ts` | P4.T1, P1.T7 | 10 |
+| P4.T3 | test | Write failing tests for correspondent and documentType CRUD actions | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Correspondent`, `arch.md#API Contracts > Document Type` | P1.T7 | `__tests__/nodes/PaperlessNgx/actions/correspondent.test.ts`, `__tests__/nodes/PaperlessNgx/actions/documentType.test.ts` | P1.T7 | 10 |
+| P4.T4 | impl | Implement correspondent and documentType CRUD actions | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Correspondent`, `arch.md#API Contracts > Document Type` | P4.T3 | `nodes/PaperlessNgx/actions/correspondent.ts`, `nodes/PaperlessNgx/actions/documentType.ts` | P4.T3, P1.T7 | 10 |
+| P4.T5 | test | Write failing tests for task getStatus action (query param construction, response mapping) | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Task` | P1.T7 | `__tests__/nodes/PaperlessNgx/actions/task.test.ts` | P1.T7 | 11 |
+| P4.T6 | impl | Implement task getStatus action | done | `development-engineer-agent` skill:`typescript` | `arch.md#API Contracts > Task` | P4.T5 | `nodes/PaperlessNgx/actions/task.ts` | P4.T5, P1.T7 | 11 |
 
-**Quality Gate:** `npm test` passes all resource action tests, `npm run build` compiles, lint clean.
+**Quality Gate:** PASSED — 256/256 tests, branches 94.4%, statements 99.3%. Review: PASS WITH NOTES (3 recs fixed — coverage gaps). +12 tests added.
 
 ---
 
@@ -88,12 +88,12 @@ Tag, Correspondent, DocumentType, and Task — all standard CRUD.
 
 | ID | Type | Description | Status | Assigned To | Context | Inputs | Outputs | Deps | AC |
 |----|------|-------------|--------|-------------|---------|--------|---------|------|----|
-| P5.T1 | test | Write failing tests for listSearch methods (getTags, getCorrespondents, getDocumentTypes — mock API, verify name/value mapping) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#Components to Create` (listSearch row), `docs/n8n-node-dev/research-n8n-node.md#Dynamic dropdown` | P1.T7 | `__tests__/nodes/PaperlessNgx/methods/listSearch.test.ts` | P1.T7 | 19 |
-| P5.T2 | impl | Implement listSearch methods (getTags, getCorrespondents, getDocumentTypes) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#Components to Create` (listSearch row), `docs/n8n-node-dev/research-n8n-node.md#Dynamic dropdown` | P5.T1 | `nodes/PaperlessNgx/methods/listSearch.ts` | P5.T1, P1.T7 | 19 |
-| P5.T3 | test | Write failing tests for main node execute() router (dispatches to correct action by resource+operation, continueOnFail handling, pairedItem present) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#Components to Create` (Main node row), `arch.md#Component Diagram`, `docs/n8n-node-dev/research-n8n-node.md#Programmatic node` | P3.T2, P4.T2, P4.T4, P4.T6, P5.T2 | `__tests__/nodes/PaperlessNgx/PaperlessNgx.node.test.ts` | P3.T2, P4.T2, P4.T4, P4.T6, P5.T2 | 17,18 |
-| P5.T4 | impl | Implement main node PaperlessNgx.node.ts (description wiring, resource/operation router, methods registration) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#Components to Create` (Main node row), `arch.md#Component Diagram`, `docs/n8n-node-dev/research-n8n-node.md#Programmatic node` | P5.T3, P2.T1-P2.T5, P3.T6, P4.T6, P5.T2 | `nodes/PaperlessNgx/PaperlessNgx.node.ts` | P5.T3, P2.T1, P2.T2, P2.T3, P2.T4, P2.T5, P3.T6, P4.T6, P5.T2 | 17,18 |
+| P5.T1 | test | Write failing tests for listSearch methods (getTags, getCorrespondents, getDocumentTypes — mock API, verify name/value mapping) | done | `development-engineer-agent` skill:`typescript` | `arch.md#Components to Create` (listSearch row), `docs/n8n-node-dev/research-n8n-node.md#Dynamic dropdown` | P1.T7 | `__tests__/nodes/PaperlessNgx/methods/listSearch.test.ts` | P1.T7 | 19 |
+| P5.T2 | impl | Implement listSearch methods (getTags, getCorrespondents, getDocumentTypes) | done | `development-engineer-agent` skill:`typescript` | `arch.md#Components to Create` (listSearch row), `docs/n8n-node-dev/research-n8n-node.md#Dynamic dropdown` | P5.T1 | `nodes/PaperlessNgx/methods/listSearch.ts` | P5.T1, P1.T7 | 19 |
+| P5.T3 | test | Write failing tests for main node execute() router (dispatches to correct action by resource+operation, continueOnFail handling, pairedItem present) | done | `development-engineer-agent` skill:`typescript` | `arch.md#Components to Create` (Main node row), `arch.md#Component Diagram`, `docs/n8n-node-dev/research-n8n-node.md#Programmatic node` | P3.T2, P4.T2, P4.T4, P4.T6, P5.T2 | `__tests__/nodes/PaperlessNgx/PaperlessNgx.node.test.ts` | P3.T2, P4.T2, P4.T4, P4.T6, P5.T2 | 17,18 |
+| P5.T4 | impl | Implement main node PaperlessNgx.node.ts (description wiring, resource/operation router, methods registration) | done | `development-engineer-agent` skill:`typescript` | `arch.md#Components to Create` (Main node row), `arch.md#Component Diagram`, `docs/n8n-node-dev/research-n8n-node.md#Programmatic node` | P5.T3, P2.T1-P2.T5, P3.T6, P4.T6, P5.T2 | `nodes/PaperlessNgx/PaperlessNgx.node.ts` | P5.T3, P2.T1, P2.T2, P2.T3, P2.T4, P2.T5, P3.T6, P4.T6, P5.T2 | 17,18 |
 
-**Quality Gate:** `npm test` passes main node tests, `npm run build` compiles, lint clean.
+**Quality Gate:** PASSED — 294/294 tests, branches 94.2%, statements 99%+. Router refactored from if/else to lookup table. Review incorporated.
 
 ---
 
@@ -101,12 +101,12 @@ Tag, Correspondent, DocumentType, and Task — all standard CRUD.
 
 | ID | Type | Description | Status | Assigned To | Context | Inputs | Outputs | Deps | AC |
 |----|------|-------------|--------|-------------|---------|--------|---------|------|----|
-| P6.T1 | test | Write failing tests for webhook trigger (receives POST, parses body, emits data; Fetch Full Document fetches by ID; returns workflowData for 200 OK) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#Sequence Diagrams > Webhook Trigger`, `arch.md#Components to Create` (Webhook trigger row), `docs/n8n-node-dev/research-n8n-node.md#Webhook trigger node` | P1.T7 | `__tests__/nodes/PaperlessNgx/PaperlessNgxWebhookTrigger.node.test.ts` | P1.T7 | 12,13,14 |
-| P6.T2 | impl | Implement PaperlessNgxWebhookTrigger.node.ts (webhooks array, webhook() method, optional full document fetch) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#Sequence Diagrams > Webhook Trigger`, `docs/n8n-node-dev/research-n8n-node.md#Webhook trigger node`, `docs/paperless-ngx-api/research-paperless-api.md#Webhook-i` | P6.T1, P1.T7 | `nodes/PaperlessNgx/PaperlessNgxWebhookTrigger.node.ts` | P6.T1, P1.T7, P1.T3 | 12,13,14 |
-| P6.T3 | test | Write failing tests for polling trigger (emits new docs since lastTimestamp, updates staticData, supports optional filters) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#Sequence Diagrams > Trigger Polling`, `arch.md#Components to Create` (Polling trigger row), `docs/n8n-node-dev/research-n8n-node.md#Trigger node (polling)` | P1.T7 | `__tests__/nodes/PaperlessNgx/PaperlessNgxTrigger.node.test.ts` | P1.T7 | 15,16 |
-| P6.T4 | impl | Implement PaperlessNgxTrigger.node.ts (trigger() with setInterval, staticData timestamp tracking, optional filters) | pending | `development-engineer-agent` skill:`typescript` | `arch.md#Sequence Diagrams > Trigger Polling`, `docs/n8n-node-dev/research-n8n-node.md#Trigger node (polling)` | P6.T3, P1.T7 | `nodes/PaperlessNgx/PaperlessNgxTrigger.node.ts` | P6.T3, P1.T7, P1.T3 | 15,16 |
+| P6.T1 | test | Write failing tests for webhook trigger (receives POST, parses body, emits data; Fetch Full Document fetches by ID; returns workflowData for 200 OK) | done | `development-engineer-agent` skill:`typescript` | `arch.md#Sequence Diagrams > Webhook Trigger`, `arch.md#Components to Create` (Webhook trigger row), `docs/n8n-node-dev/research-n8n-node.md#Webhook trigger node` | P1.T7 | `__tests__/nodes/PaperlessNgx/PaperlessNgxWebhookTrigger.node.test.ts` | P1.T7 | 12,13,14 |
+| P6.T2 | impl | Implement PaperlessNgxWebhookTrigger.node.ts (webhooks array, webhook() method, optional full document fetch) | done | `development-engineer-agent` skill:`typescript` | `arch.md#Sequence Diagrams > Webhook Trigger`, `docs/n8n-node-dev/research-n8n-node.md#Webhook trigger node`, `docs/paperless-ngx-api/research-paperless-api.md#Webhook-i` | P6.T1, P1.T7 | `nodes/PaperlessNgx/PaperlessNgxWebhookTrigger.node.ts` | P6.T1, P1.T7, P1.T3 | 12,13,14 |
+| P6.T3 | test | Write failing tests for polling trigger (emits new docs since lastTimestamp, updates staticData, supports optional filters) | done | `development-engineer-agent` skill:`typescript` | `arch.md#Sequence Diagrams > Trigger Polling`, `arch.md#Components to Create` (Polling trigger row), `docs/n8n-node-dev/research-n8n-node.md#Trigger node (polling)` | P1.T7 | `__tests__/nodes/PaperlessNgx/PaperlessNgxTrigger.node.test.ts` | P1.T7 | 15,16 |
+| P6.T4 | impl | Implement PaperlessNgxTrigger.node.ts (trigger() with setInterval, staticData timestamp tracking, optional filters) | done | `development-engineer-agent` skill:`typescript` | `arch.md#Sequence Diagrams > Trigger Polling`, `docs/n8n-node-dev/research-n8n-node.md#Trigger node (polling)` | P6.T3, P1.T7 | `nodes/PaperlessNgx/PaperlessNgxTrigger.node.ts` | P6.T3, P1.T7, P1.T3 | 15,16 |
 
-**Quality Gate:** `npm test` passes all trigger tests, `npm run build` compiles, lint clean.
+**Quality Gate:** PASSED — 337/337 tests, branches 94.1%, build successful. All 3 nodes registered in package.json.
 
 ---
 
@@ -139,24 +139,24 @@ Tag, Correspondent, DocumentType, and Task — all standard CRUD.
 | # | Criterion (from architecture) | Test Task | Impl Task | Status | Evidence |
 |---|-------------------------------|-----------|-----------|--------|----------|
 | 1 | Credential stores API token (masked) and base URL; test endpoint validates connectivity | P1.T4 | P1.T5 | covered | 13 passing credential tests |
-| 2 | Document List returns paginated results with optional filters applied | P3.T1 | P3.T2 | pending | — |
-| 3 | Document Get returns full document JSON by ID | P3.T1 | P3.T2 | pending | — |
-| 4 | Document Create (PATCH) updates document metadata | P3.T1 | P3.T2 | pending | — |
-| 5 | Document Delete sends DELETE and returns success | P3.T1 | P3.T2 | pending | — |
-| 6 | Document Upload sends multipart form data and returns task UUID | P3.T3 | P3.T4 | pending | — |
-| 7 | Document Upload and Wait polls task endpoint until SUCCESS, returns created document | P3.T3 | P3.T4 | pending | — |
-| 8 | Document Upload and Wait throws on FAILURE or timeout | P3.T3 | P3.T4 | pending | — |
-| 9 | Document Download returns IBinaryData with correct MIME type | P3.T5 | P3.T6 | pending | — |
-| 10 | Tag/Correspondent/DocumentType CRUD operations function correctly | P4.T1, P4.T3, P4.T5 | P4.T2, P4.T4, P4.T6 | pending | — |
-| 11 | Task Get Status returns task object by UUID | P4.T5 | P4.T6 | pending | — |
-| 12 | Webhook trigger receives POST and emits parsed document data | P6.T1 | P6.T2 | pending | — |
-| 13 | Webhook trigger with "Fetch Full Document" fetches complete document by ID | P6.T1 | P6.T2 | pending | — |
-| 14 | Webhook trigger returns 200 OK to paperless-ngx | P6.T1 | P6.T2 | pending | — |
-| 15 | Polling trigger emits new documents added since last poll | P6.T3 | P6.T4 | pending | — |
-| 16 | Polling trigger supports optional filters (tag, doc type, correspondent) | P6.T3 | P6.T4 | pending | — |
-| 17 | All operations implement `continueOnFail()` error handling pattern | P5.T3, P7.T3 | P5.T4 | pending | — |
-| 18 | All output items include `pairedItem` | P5.T3, P7.T3 | P5.T4 | pending | — |
-| 19 | Dynamic dropdowns (listSearch) return results from paperless API | P5.T1 | P5.T2 | pending | — |
+| 2 | Document List returns paginated results with optional filters applied | P3.T1 | P3.T2 | covered | 48 CRUD tests |
+| 3 | Document Get returns full document JSON by ID | P3.T1 | P3.T2 | covered | 48 CRUD tests |
+| 4 | Document Create (PATCH) updates document metadata | P3.T1 | P3.T2 | covered | 48 CRUD tests |
+| 5 | Document Delete sends DELETE and returns success | P3.T1 | P3.T2 | covered | 48 CRUD tests |
+| 6 | Document Upload sends multipart form data and returns task UUID | P3.T3 | P3.T4 | covered | 43 upload tests |
+| 7 | Document Upload and Wait polls task endpoint until SUCCESS, returns created document | P3.T3 | P3.T4 | covered | 43 upload tests |
+| 8 | Document Upload and Wait throws on FAILURE or timeout | P3.T3 | P3.T4 | covered | 43 upload tests |
+| 9 | Document Download returns IBinaryData with correct MIME type | P3.T5 | P3.T6 | covered | 16 download tests |
+| 10 | Tag/Correspondent/DocumentType CRUD operations function correctly | P4.T1, P4.T3, P4.T5 | P4.T2, P4.T4, P4.T6 | covered | 97 resource action tests |
+| 11 | Task Get Status returns task object by UUID | P4.T5 | P4.T6 | covered | 11 task tests |
+| 12 | Webhook trigger receives POST and emits parsed document data | P6.T1 | P6.T2 | covered | 19 webhook tests |
+| 13 | Webhook trigger with "Fetch Full Document" fetches complete document by ID | P6.T1 | P6.T2 | covered | 19 webhook tests |
+| 14 | Webhook trigger returns 200 OK to paperless-ngx | P6.T1 | P6.T2 | covered | 19 webhook tests |
+| 15 | Polling trigger emits new documents added since last poll | P6.T3 | P6.T4 | covered | 24 polling tests |
+| 16 | Polling trigger supports optional filters (tag, doc type, correspondent) | P6.T3 | P6.T4 | covered | 24 polling tests |
+| 17 | All operations implement `continueOnFail()` error handling pattern | P5.T3, P7.T3 | P5.T4 | covered | Main node router tests |
+| 18 | All output items include `pairedItem` | P5.T3, P7.T3 | P5.T4 | covered | Main node router tests |
+| 19 | Dynamic dropdowns (listSearch) return results from paperless API | P5.T1 | P5.T2 | covered | 19 listSearch tests |
 | 20 | `npm run build` produces valid dist output | P7.T2 | — | pending | — |
 | 21 | `npm run lint` passes with zero errors | P7.T3 | — | pending | — |
 | 22 | All HTTP requests include `Accept: application/json; version=10` header | P1.T6 | P1.T7 | covered | 24 passing transport tests |

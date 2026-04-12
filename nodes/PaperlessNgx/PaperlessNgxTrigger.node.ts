@@ -21,6 +21,7 @@ interface PaperlessPaginatedResult {
   previous: string | null;
 }
 
+// eslint-disable-next-line @n8n/community-nodes/node-usable-as-tool -- trigger nodes cannot be used as tools (type only allows true)
 export class PaperlessNgxTrigger implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'Paperless-ngx Trigger',
@@ -127,10 +128,12 @@ export class PaperlessNgxTrigger implements INodeType {
 
     await executePoll();
 
+    // eslint-disable-next-line @n8n/community-nodes/no-restricted-globals -- ITriggerFunctions requires manual timer for polling loop
     const intervalId = setInterval(executePoll, pollInterval * 1000);
 
     return {
       closeFunction: async () => {
+        // eslint-disable-next-line @n8n/community-nodes/no-restricted-globals
         clearInterval(intervalId);
       },
     };

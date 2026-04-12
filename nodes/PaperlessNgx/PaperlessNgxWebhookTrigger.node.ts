@@ -9,6 +9,7 @@ import { NodeConnectionTypes } from 'n8n-workflow';
 
 import { paperlessApiRequest } from './transport';
 
+// eslint-disable-next-line @n8n/community-nodes/node-usable-as-tool -- trigger nodes cannot be used as tools (type only allows true)
 export class PaperlessNgxWebhookTrigger implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'Paperless-ngx Webhook Trigger',
