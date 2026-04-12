@@ -5,8 +5,8 @@
 
 ## Context
 
-The node implements ~20 operations across 5 resources (Document, Tag,
-Correspondent, Document Type, Task). The code needs a file organization
+The node implements ~25 operations across 6 resources (Document, DocumentTag,
+Tag, Correspondent, Document Type, Task). The code needs a file organization
 strategy that balances discoverability, testability, and n8n conventions.
 
 ## Options Considered
@@ -56,9 +56,10 @@ related code without meaningful benefit.
 
 - **Positive**: Clean separation of concerns; files stay under 200 lines;
   each resource can be developed and tested independently; transport layer
-  tested once, reused everywhere
+  tested once, reused everywhere. Adding DocumentTag resource required only
+  two new files + wiring in the main node router — pattern validated.
 - **Negative**: The main node `execute()` method is a router with a
-  resource→action dispatch table — minor indirection. Developers must check
-  two files (description + action) per resource.
+  lookup-table dispatch (`ACTIONS[resource][operation]`) — minor indirection.
+  Developers must check two files (description + action) per resource.
 - **Neutral**: Pattern is consistent with how `n8n-nodes-base` organizes
   larger nodes internally (though not required for community nodes)

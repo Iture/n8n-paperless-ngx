@@ -1,17 +1,17 @@
 # Architecture: n8n Community Node for paperless-ngx
 
-**Date**: 2026-04-11
-**Status**: Draft
+**Date**: 2026-04-11 (updated 2026-04-12)
+**Status**: Implemented
 
 ---
 
 ## Executive Summary
 
 Community node package (`n8n-nodes-paperless-ngx`) providing Document CRUD,
-Tag/Correspondent/DocumentType management, binary file upload/download, and two
-trigger modes (webhook + polling) for new documents against the paperless-ngx
-REST API. Uses programmatic node style with a shared transport layer, modular
-resource handlers, and token-based authentication.
+Tag/Correspondent/DocumentType management, DocumentTag operations (add/remove/set),
+binary file upload/download, and two trigger modes (webhook + polling) for new
+documents against the paperless-ngx REST API. Uses programmatic node style with
+a shared transport layer, modular resource handlers, and token-based authentication.
 
 ---
 
@@ -42,7 +42,8 @@ and polling (zero-config fallback).
 - **Security**: Token auth only (v1). Tokens are long-lived; credential field uses
   `typeOptions: { password: true }`. Base URL validated before requests.
 - **Infrastructure**: Package runs inside n8n host process. No standalone deployment.
-  API version pinned to `10` via `Accept` header.
+  No API version pin — uses plain `Accept: application/json` for broad
+  compatibility across paperless-ngx versions (see ADR-003).
 
 ---
 
@@ -59,7 +60,7 @@ flowchart TB
 
     user -->|"configures workflow"| n8n
     n8n -->|"loads & executes"| node
-    node -->|"REST API<br/>Token Auth<br/>API v10"| pngx
+    node -->|"REST API<br/>Token Auth"| pngx
     pngx -->|"JSON / binary responses"| node
     pngx -->|"webhook POST<br/>(document events)"| n8n
     node -->|"INodeExecutionData"| n8n
@@ -94,6 +95,7 @@ flowchart TB
 
         subgraph actions["Action Handlers"]
             docAct["document actions"]
+            docTagAct["documentTag actions"]
             tagAct["tag actions"]
             corrAct["correspondent actions"]
             dtAct["documentType actions"]
@@ -142,7 +144,7 @@ flowchart LR
     input -->|"getInputData()"| router
     router -->|"resource + operation"| act
     act -->|"build request"| txp
-    txp -->|"httpRequestWithAuthentication<br/>+ API v10 header"| pngx
+    txp -->|"httpRequest<br/>+ Token header"| pngx
     pngx -->|"JSON or arraybuffer"| txp
     txp -->|"response"| act
     act -->|"map to INodeExecutionData<br/>+ pairedItem"| output
@@ -308,8 +310,9 @@ development, `npm run dev` runs a local n8n instance that auto-loads the package
 ## Key Design Decisions
 
 - [ADR-001: Lean devcontainer](../devcontainer/adr-001-lean-devcontainer.md)
-  (existing)
 - [ADR-002: Modular resource handler pattern](adr-002-modular-resource-handlers.md)
+- [ADR-003: Drop API version pin, use direct httpRequest](adr-003-drop-api-version-pin.md)
+- [ADR-004: Disable n8n strict mode for ESLint 10.x compat](adr-004-disable-strict-mode.md)
 
 ---
 
@@ -319,7 +322,7 @@ development, `npm run dev` runs a local n8n instance that auto-loads the package
 |-----|--------|----------|
 | Compatibility | n8n Cloud verification | Zero runtime deps; MIT license; npm provenance via GitHub Actions |
 | Performance | Handle documents up to ~50 MB | Use n8n binary helpers (in-memory); document size limit in README |
-| Security | No credential leakage | `password: true` on token field; auto-injection via `httpRequestWithAuthentication`; base URL validation |
+| Security | No credential leakage | `password: true` on token field; direct `Authorization: Token` header via `httpRequest`; base URL validation with `/api` suffix stripping |
 | Reliability | Graceful per-item errors | `continueOnFail()` pattern on every item; `NodeApiError` for HTTP failures |
 | Maintainability | Easy to add resources/operations | Modular file structure; each resource is self-contained directory |
 | Testability | 90%+ coverage | Mock `IExecuteFunctions`; each action testable in isolation |
@@ -330,11 +333,11 @@ development, `npm run dev` runs a local n8n instance that auto-loads the package
 
 | System / Service | Direction | Protocol | Notes |
 |-----------------|-----------|----------|-------|
-| paperless-ngx REST API | Out | HTTP REST (JSON) | Token auth; API v10; endpoints under `/api/` |
+| paperless-ngx REST API | Out | HTTP REST (JSON) | Token auth; no version pin; endpoints under `/api/` |
 | paperless-ngx binary endpoints | Out | HTTP (arraybuffer) | `/download/`, `/thumb/`; returns binary file data |
-| n8n credential system | In | `IAuthenticateGeneric` | Auto-injects `Authorization: Token <token>` header |
+| n8n credential system | In | `IAuthenticateGeneric` | Credential defines `authenticate` block; transport injects token directly via `httpRequest` for JSON ops, `httpRequestWithAuthentication` for binary downloads |
 | n8n binary data system | Both | `IBinaryData` / `Buffer` | Download → `prepareBinaryData`; Upload → `getBinaryDataBuffer` |
-| n8n resource locator | In | `ILoadOptionsFunctions` | `listSearch` methods for Tags, Correspondents, Document Types |
+| n8n resource locator | In | `ILoadOptionsFunctions` | `listSearch` methods for resource locator dropdowns; `loadOptions` methods for `multiOptions` tag assignment |
 | n8n webhook system | In | HTTP POST | n8n exposes webhook URL; paperless-ngx Workflow sends document events to it |
 | n8n static data | In | `getWorkflowStaticData` | Polling trigger stores `lastTimestamp` between intervals |
 
@@ -376,6 +379,7 @@ No database models — these are API response/request shape interfaces.
 
 | Parameter | API Query | Type |
 |-----------|-----------|------|
+| Full-Text Search | `query` | string |
 | Title Contains | `title__icontains` | string |
 | Tag IDs | `tags__id__all` | number[] |
 | Correspondent | `correspondent__id` | number |
@@ -384,6 +388,14 @@ No database models — these are API response/request shape interfaces.
 | Created Before | `created__lte` | date |
 | Is In Inbox | `is_in_inbox` | boolean |
 | Ordering | `ordering` | string |
+
+#### DocumentTag
+
+| Operation | Method | Endpoint | Request | Response | Notes |
+|-----------|--------|----------|---------|----------|-------|
+| Add | PATCH | `/api/documents/{id}/` | JSON: `tags` (existing + new) | `PaperlessDocument` | Fetches current tags, merges, sends PATCH |
+| Remove | PATCH | `/api/documents/{id}/` | JSON: `tags` (existing - removed) | `PaperlessDocument` | Fetches current tags, filters, sends PATCH |
+| Set | PATCH | `/api/documents/{id}/` | JSON: `tags` (exact list) | `PaperlessDocument` | Replaces all tags |
 
 #### Tag
 
@@ -425,15 +437,17 @@ No database models — these are API response/request shape interfaces.
 
 | Component | Location | Responsibility | Depends On |
 |-----------|----------|---------------|------------|
-| `PaperlessNgxApi` | `credentials/PaperlessNgxApi.credentials.ts` | Token auth credential with base URL; test endpoint; auto-inject `Authorization` header | — |
+| `PaperlessNgxApi` | `credentials/PaperlessNgxApi.credentials.ts` | Token auth credential with base URL (default includes `/api`); test endpoint (`/documents/?page_size=1`); `IAuthenticateGeneric` block defines header template; icon reference | — |
 | Interfaces | `nodes/PaperlessNgx/interfaces.ts` | TypeScript types for API responses, shared constants | — |
-| Transport | `nodes/PaperlessNgx/transport.ts` | `paperlessApiRequest()` — adds base URL + API version header; `paperlessApiRequestAllItems()` — auto-paginating variant; DRF error → `NodeApiError` mapping | Interfaces |
+| Transport | `nodes/PaperlessNgx/transport.ts` | `paperlessApiRequest()` — resolves credentials, builds base URL (strips trailing `/` and `/api` suffix), injects `Authorization: Token` + `Accept: application/json` headers directly via `httpRequest`; `paperlessApiRequestAllItems()` — auto-paginating variant; DRF error → `NodeApiError` mapping; FormData-aware (skips `json: true` for multipart) | Interfaces |
 | Document descriptions | `nodes/PaperlessNgx/descriptions/DocumentDescription.ts` | `INodeProperties[]` for Document resource operations and their fields | — |
 | Tag descriptions | `nodes/PaperlessNgx/descriptions/TagDescription.ts` | `INodeProperties[]` for Tag resource operations | — |
 | Correspondent descriptions | `nodes/PaperlessNgx/descriptions/CorrespondentDescription.ts` | `INodeProperties[]` for Correspondent operations | — |
 | DocumentType descriptions | `nodes/PaperlessNgx/descriptions/DocumentTypeDescription.ts` | `INodeProperties[]` for Document Type operations | — |
 | Task descriptions | `nodes/PaperlessNgx/descriptions/TaskDescription.ts` | `INodeProperties[]` for Task operations | — |
 | Document actions | `nodes/PaperlessNgx/actions/document.ts` | Execute logic for all Document operations (CRUD, upload, download) | Transport, Interfaces |
+| DocumentTag actions | `nodes/PaperlessNgx/actions/documentTag.ts` | Execute logic for DocumentTag operations (add, remove, set tags on a document) | Transport |
+| DocumentTag descriptions | `nodes/PaperlessNgx/descriptions/DocumentTagDescription.ts` | `INodeProperties[]` for DocumentTag resource operations | — |
 | Tag actions | `nodes/PaperlessNgx/actions/tag.ts` | Execute logic for Tag CRUD | Transport, Interfaces |
 | Correspondent actions | `nodes/PaperlessNgx/actions/correspondent.ts` | Execute logic for Correspondent CRUD | Transport, Interfaces |
 | DocumentType actions | `nodes/PaperlessNgx/actions/documentType.ts` | Execute logic for Document Type CRUD | Transport, Interfaces |
@@ -471,6 +485,7 @@ flowchart TD
     taskDesc["Task Descriptions"]
 
     docAct["Document Actions"]
+    docTagAct["DocumentTag Actions"]
     tagAct["Tag Actions"]
     corrAct["Correspondent Actions"]
     dtAct["DocumentType Actions"]
@@ -486,7 +501,7 @@ flowchart TD
 
     interfaces --> transport
     cred --> transport
-    transport --> docAct & tagAct & corrAct & dtAct & taskAct & listSearch
+    transport --> docAct & docTagAct & tagAct & corrAct & dtAct & taskAct & listSearch
 
     docDesc --> mainNode
     tagDesc --> mainNode
@@ -495,6 +510,7 @@ flowchart TD
     taskDesc --> mainNode
 
     docAct --> mainNode
+    docTagAct --> mainNode
     tagAct --> mainNode
     corrAct --> mainNode
     dtAct --> mainNode
@@ -542,7 +558,7 @@ flowchart TD
 | 19 | Dynamic dropdowns (listSearch) return results from paperless API | Unit test: mock API response, verify name/value mapping |
 | 20 | `npm run build` produces valid dist output | Build succeeds with zero errors |
 | 21 | `npm run lint` passes with zero errors | Lint check in CI |
-| 22 | All HTTP requests include `Accept: application/json; version=10` header | Unit test: verify transport adds header |
+| 22 | All HTTP requests include `Accept: application/json` header | Unit test: verify transport adds header |
 | 23 | `package.json` registers all credential and node dist paths | Manual: n8n discovers all 3 nodes on `npm run dev` |
 
 ---
@@ -553,7 +569,7 @@ flowchart TD
 |------|------------|--------|------------|
 | Async upload complicates UX | High | Medium | "Upload and Wait" operation polls task endpoint with configurable timeout |
 | Large file uploads cause memory pressure | Low | High | Document size limit in README; n8n binary helpers are in-memory by design |
-| paperless-ngx API version changes | Low | Medium | Pin `Accept: version=10` header; monitor releases |
+| paperless-ngx API version changes | Low | Low | No version pin — plain `Accept: application/json` for broad compatibility (see ADR-003) |
 | No official test harness for community nodes | Medium | Low | jest + jest-mock-extended with mocked `IExecuteFunctions` |
 | DRF error response format varies | Low | Low | Transport layer maps common patterns; fallback to raw message |
 
@@ -564,11 +580,11 @@ flowchart TD
 | Concern | Recommendation | Rationale |
 |---------|---------------|-----------|
 | Node style | Programmatic (`execute()`) | Required for multipart upload, binary download, async task polling |
-| Auth | `IAuthenticateGeneric` with Token header | Maps directly to paperless-ngx token auth; auto-injected |
+| Auth | `IAuthenticateGeneric` + direct Token header | Maps to paperless-ngx token auth; transport injects `Authorization: Token` directly to avoid n8n overwriting `Accept` header (see ADR-003) |
 | Testing | jest + jest-mock-extended | Matches n8n monorepo patterns; `ts-jest` already in devDeps |
-| HTTP | `this.helpers.httpRequestWithAuthentication` | n8n standard; auto-injects credentials; no external HTTP deps |
+| HTTP | `this.helpers.httpRequest` (JSON), `httpRequestWithAuthentication` (binary) | `httpRequest` for JSON ops gives full header control; `httpRequestWithAuthentication` for binary downloads where `Accept` overwrite is harmless |
 | Binary | `prepareBinaryData` / `getBinaryDataBuffer` | n8n standard helpers; zero external deps |
-| Dropdowns | `resourceLocator` + `listSearch` methods | Best UX for selecting tags/correspondents/types by name |
+| Dropdowns | `resourceLocator` + `listSearch` (filters), `multiOptions` + `loadOptions` (tag assignment) | `resourceLocator` for single-select filters; `multiOptions` for multi-tag assignment on create/update/upload |
 
 ---
 
@@ -590,22 +606,25 @@ nodes/
     transport.ts
     descriptions/
       DocumentDescription.ts
+      DocumentTagDescription.ts
       TagDescription.ts
       CorrespondentDescription.ts
       DocumentTypeDescription.ts
       TaskDescription.ts
     actions/
       document.ts
+      documentTag.ts
       tag.ts
       correspondent.ts
       documentType.ts
       task.ts
     methods/
       listSearch.ts
+jest.setup.ts
 ```
 
 ---
 
 ## Open Questions
 
-None — all architectural decisions resolved. Ready for development planning.
+None — implementation complete. All architectural decisions documented in ADRs.
