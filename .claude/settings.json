@@ -5,8 +5,11 @@
       "Skill(typescript:*)",
       "Bash(npx tsc:*)",
       "Bash(npm test:*)",
+      "Bash(npm run build:*)",
       "Bash(npx jest:*)",
-      "Bash(npx eslint:*)"
+      "Bash(npx eslint:*)",
+      "Bash(git add:*)",
+      "WebFetch(domain:docs.n8n.io)"
     ]
   }
 }
