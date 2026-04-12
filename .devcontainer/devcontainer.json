@@ -3,17 +3,9 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
-  "forwardPorts": [
-    5678
-  ],
-  "portsAttributes": {
-    "5678": {
-      "label": "n8n dev",
-      "onAutoForward": "notify"
-    }
-  },
   "remoteEnv": {
-    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}"
+    "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}",
+    "N8N_CUSTOM_EXTENSIONS": "/workspaces/n8n-paperless-ngx"
   },
   "remoteUser": "node",
   "mounts": [
