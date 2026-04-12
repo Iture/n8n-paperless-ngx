@@ -145,6 +145,14 @@ export const documentFields: INodeProperties[] = [
     },
     options: [
       {
+        displayName: 'Full-Text Search',
+        name: 'query',
+        type: 'string',
+        default: '',
+        description: 'Search document content, title, correspondent, tags, and more (uses paperless-ngx full-text search engine)',
+        placeholder: 'e.g. faktura za prąd',
+      },
+      {
         displayName: 'Correspondent',
         name: 'correspondentId',
         type: 'resourceLocator',
@@ -389,35 +397,12 @@ export const documentFields: INodeProperties[] = [
       {
         displayName: 'Tags',
         name: 'tags',
-        type: 'resourceLocator',
-        default: { mode: 'list', value: '' },
-        description: 'Tags to assign to the document',
-        modes: [
-          {
-            displayName: 'From List',
-            name: 'list',
-            type: 'list',
-            typeOptions: {
-              searchListMethod: 'getTags',
-              searchable: true,
-            },
-          },
-          {
-            displayName: 'By ID',
-            name: 'id',
-            type: 'string',
-            hint: 'Enter the numeric tag ID',
-            validation: [
-              {
-                type: 'regex',
-                properties: {
-                  regex: '^[0-9]+$',
-                  errorMessage: 'Must be a numeric ID',
-                },
-              },
-            ],
-          },
-        ],
+        type: 'multiOptions',
+        default: [],
+        description: 'Tags to assign to the document (replaces all existing tags)',
+        typeOptions: {
+          loadOptionsMethod: 'getTagOptions',
+        },
       },
       {
         displayName: 'Archive Serial Number',
@@ -539,35 +524,12 @@ export const documentFields: INodeProperties[] = [
       {
         displayName: 'Tags',
         name: 'tags',
-        type: 'resourceLocator',
-        default: { mode: 'list', value: '' },
-        description: 'Tags to assign to the document',
-        modes: [
-          {
-            displayName: 'From List',
-            name: 'list',
-            type: 'list',
-            typeOptions: {
-              searchListMethod: 'getTags',
-              searchable: true,
-            },
-          },
-          {
-            displayName: 'By ID',
-            name: 'id',
-            type: 'string',
-            hint: 'Enter the numeric tag ID',
-            validation: [
-              {
-                type: 'regex',
-                properties: {
-                  regex: '^[0-9]+$',
-                  errorMessage: 'Must be a numeric ID',
-                },
-              },
-            ],
-          },
-        ],
+        type: 'multiOptions',
+        default: [],
+        description: 'Tags to assign to the document (replaces all existing tags)',
+        typeOptions: {
+          loadOptionsMethod: 'getTagOptions',
+        },
       },
       {
         displayName: 'Archive Serial Number',
@@ -718,35 +680,12 @@ export const documentFields: INodeProperties[] = [
       {
         displayName: 'Tags',
         name: 'tags',
-        type: 'resourceLocator',
-        default: { mode: 'list', value: '' },
-        description: 'Tags to assign to the uploaded document',
-        modes: [
-          {
-            displayName: 'From List',
-            name: 'list',
-            type: 'list',
-            typeOptions: {
-              searchListMethod: 'getTags',
-              searchable: true,
-            },
-          },
-          {
-            displayName: 'By ID',
-            name: 'id',
-            type: 'string',
-            hint: 'Enter the numeric tag ID',
-            validation: [
-              {
-                type: 'regex',
-                properties: {
-                  regex: '^[0-9]+$',
-                  errorMessage: 'Must be a numeric ID',
-                },
-              },
-            ],
-          },
-        ],
+        type: 'multiOptions',
+        default: [],
+        description: 'Tags to assign to the document (replaces all existing tags)',
+        typeOptions: {
+          loadOptionsMethod: 'getTagOptions',
+        },
       },
       {
         displayName: 'Title',
