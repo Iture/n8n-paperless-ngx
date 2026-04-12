@@ -5,10 +5,11 @@ import {
   paperlessApiRequest,
   paperlessApiRequestAllItems,
 } from '../../../nodes/PaperlessNgx/transport';
-import { PAPERLESS_API_VERSION_HEADER } from '../../../nodes/PaperlessNgx/interfaces';
+import { PAPERLESS_ACCEPT_HEADER } from '../../../nodes/PaperlessNgx/interfaces';
 
 const BASE_URL = 'http://localhost:8000';
-const CREDENTIALS = { apiToken: 'test-token', baseUrl: BASE_URL };
+const TOKEN = 'test-token';
+const CREDENTIALS = { apiToken: TOKEN, baseUrl: BASE_URL };
 
 /** Build a minimal INode stub — NodeApiError requires a node reference. */
 function makeNodeStub() {
@@ -24,24 +25,26 @@ describe('paperlessApiRequest', () => {
     ctx.getNode.mockReturnValue(makeNodeStub() as ReturnType<IExecuteFunctions['getNode']>);
   });
 
-  it('calls httpRequestWithAuthentication with credential name paperlessNgxApi', async () => {
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValue({ id: 1 });
+  it('calls httpRequest with Authorization header from credentials', async () => {
+    ctx.helpers.httpRequest.mockResolvedValue({ id: 1 });
 
     await paperlessApiRequest.call(ctx, 'GET', '/api/documents/1/');
 
-    expect(ctx.helpers.httpRequestWithAuthentication).toHaveBeenCalledWith(
-      'paperlessNgxApi',
-      expect.any(Object),
+    expect(ctx.helpers.httpRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: `Token ${TOKEN}`,
+        }),
+      }),
     );
   });
 
   it('prepends base URL from credentials to the endpoint path', async () => {
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValue({ id: 1 });
+    ctx.helpers.httpRequest.mockResolvedValue({ id: 1 });
 
     await paperlessApiRequest.call(ctx, 'GET', '/api/documents/');
 
-    expect(ctx.helpers.httpRequestWithAuthentication).toHaveBeenCalledWith(
-      expect.any(String),
+    expect(ctx.helpers.httpRequest).toHaveBeenCalledWith(
       expect.objectContaining({
         url: `${BASE_URL}/api/documents/`,
       }),
@@ -50,83 +53,91 @@ describe('paperlessApiRequest', () => {
 
   it('strips trailing slash from baseUrl to avoid double-slash URLs', async () => {
     ctx.getCredentials.mockResolvedValue({ ...CREDENTIALS, baseUrl: 'http://localhost:8000/' });
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValue({ id: 1 });
+    ctx.helpers.httpRequest.mockResolvedValue({ id: 1 });
 
     await paperlessApiRequest.call(ctx, 'GET', '/api/documents/');
 
-    expect(ctx.helpers.httpRequestWithAuthentication).toHaveBeenCalledWith(
-      expect.any(String),
+    expect(ctx.helpers.httpRequest).toHaveBeenCalledWith(
       expect.objectContaining({
         url: 'http://localhost:8000/api/documents/',
       }),
     );
   });
 
-  it('adds Accept header with API version 10 to every request', async () => {
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValue({});
+  it('strips /api suffix from baseUrl to avoid double /api paths', async () => {
+    ctx.getCredentials.mockResolvedValue({ ...CREDENTIALS, baseUrl: 'http://localhost:8000/api' });
+    ctx.helpers.httpRequest.mockResolvedValue({ id: 1 });
+
+    await paperlessApiRequest.call(ctx, 'GET', '/api/documents/');
+
+    expect(ctx.helpers.httpRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: 'http://localhost:8000/api/documents/',
+      }),
+    );
+  });
+
+  it('adds Accept header to every request', async () => {
+    ctx.helpers.httpRequest.mockResolvedValue({});
 
     await paperlessApiRequest.call(ctx, 'GET', '/api/tags/');
 
-    expect(ctx.helpers.httpRequestWithAuthentication).toHaveBeenCalledWith(
-      expect.any(String),
+    expect(ctx.helpers.httpRequest).toHaveBeenCalledWith(
       expect.objectContaining({
         headers: expect.objectContaining({
-          Accept: PAPERLESS_API_VERSION_HEADER,
+          Accept: PAPERLESS_ACCEPT_HEADER,
         }),
       }),
     );
   });
 
   it('passes through the HTTP method', async () => {
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValue({});
+    ctx.helpers.httpRequest.mockResolvedValue({});
 
     await paperlessApiRequest.call(ctx, 'DELETE', '/api/documents/5/');
 
-    expect(ctx.helpers.httpRequestWithAuthentication).toHaveBeenCalledWith(
-      expect.any(String),
+    expect(ctx.helpers.httpRequest).toHaveBeenCalledWith(
       expect.objectContaining({ method: 'DELETE' }),
     );
   });
 
   it('passes through query string parameters', async () => {
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValue({ results: [] });
+    ctx.helpers.httpRequest.mockResolvedValue({ results: [] });
     const qs = { page: 2, page_size: 10 };
 
     await paperlessApiRequest.call(ctx, 'GET', '/api/documents/', undefined, qs);
 
-    expect(ctx.helpers.httpRequestWithAuthentication).toHaveBeenCalledWith(
-      expect.any(String),
+    expect(ctx.helpers.httpRequest).toHaveBeenCalledWith(
       expect.objectContaining({ qs }),
     );
   });
 
   it('passes through request body on PATCH', async () => {
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValue({ id: 7, title: 'Updated' });
+    ctx.helpers.httpRequest.mockResolvedValue({ id: 7, title: 'Updated' });
     const body = { title: 'Updated' };
 
     await paperlessApiRequest.call(ctx, 'PATCH', '/api/documents/7/', body);
 
-    expect(ctx.helpers.httpRequestWithAuthentication).toHaveBeenCalledWith(
-      expect.any(String),
+    expect(ctx.helpers.httpRequest).toHaveBeenCalledWith(
       expect.objectContaining({ body }),
     );
   });
 
   it('does not include body on GET requests', async () => {
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValue({ results: [] });
+    ctx.helpers.httpRequest.mockResolvedValue({ results: [] });
 
     await paperlessApiRequest.call(ctx, 'GET', '/api/documents/');
 
-    const callOptions = ctx.helpers.httpRequestWithAuthentication.mock.calls[0]![1];
+    const callOptions = ctx.helpers.httpRequest.mock.calls[0]![0];
     expect(callOptions).not.toHaveProperty('body');
   });
 
   it('does not include body on DELETE requests', async () => {
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValue({});
+    ctx.helpers.httpRequest.mockResolvedValue({});
 
     await paperlessApiRequest.call(ctx, 'DELETE', '/api/documents/5/');
 
-    const callOptions = ctx.helpers.httpRequestWithAuthentication.mock.calls[0]![1];
+    const callOptions = ctx.helpers.httpRequest.mock.calls[0]![0];
     expect(callOptions).not.toHaveProperty('body');
   });
 });
@@ -149,7 +160,7 @@ describe('paperlessApiRequestAllItems', () => {
     };
     const page2 = { count: 4, next: null, previous: `${BASE_URL}/api/documents/?page=1`, results: [{ id: 3 }, { id: 4 }] };
 
-    ctx.helpers.httpRequestWithAuthentication
+    ctx.helpers.httpRequest
       .mockResolvedValueOnce(page1)
       .mockResolvedValueOnce(page2);
 
@@ -168,14 +179,14 @@ describe('paperlessApiRequestAllItems', () => {
     };
     const page2 = { count: 4, next: null, previous: null, results: [{ id: 3 }, { id: 4 }] };
 
-    ctx.helpers.httpRequestWithAuthentication
+    ctx.helpers.httpRequest
       .mockResolvedValueOnce(page1)
       .mockResolvedValueOnce(page2);
 
     await paperlessApiRequestAllItems.call(ctx, 'GET', '/api/documents/');
 
-    const firstCallQs = ctx.helpers.httpRequestWithAuthentication.mock.calls[0]![1].qs;
-    const secondCallQs = ctx.helpers.httpRequestWithAuthentication.mock.calls[1]![1].qs;
+    const firstCallQs = ctx.helpers.httpRequest.mock.calls[0]![0].qs;
+    const secondCallQs = ctx.helpers.httpRequest.mock.calls[1]![0].qs;
 
     expect(firstCallQs).toMatchObject({ page: 1 });
     expect(secondCallQs).toMatchObject({ page: 2 });
@@ -186,14 +197,14 @@ describe('paperlessApiRequestAllItems', () => {
     const page1 = { count: 4, next: `${BASE_URL}/api/documents/?page=2`, previous: null, results: [{ id: 1 }] };
     const page2 = { count: 4, next: null, previous: null, results: [{ id: 2 }] };
 
-    ctx.helpers.httpRequestWithAuthentication
+    ctx.helpers.httpRequest
       .mockResolvedValueOnce(page1)
       .mockResolvedValueOnce(page2);
 
     await paperlessApiRequestAllItems.call(ctx, 'GET', '/api/documents/', undefined, filterQs);
 
-    const firstCallQs = ctx.helpers.httpRequestWithAuthentication.mock.calls[0]![1].qs;
-    const secondCallQs = ctx.helpers.httpRequestWithAuthentication.mock.calls[1]![1].qs;
+    const firstCallQs = ctx.helpers.httpRequest.mock.calls[0]![0].qs;
+    const secondCallQs = ctx.helpers.httpRequest.mock.calls[1]![0].qs;
 
     expect(firstCallQs).toMatchObject({ ...filterQs, page: 1 });
     expect(secondCallQs).toMatchObject({ ...filterQs, page: 2 });
@@ -201,11 +212,11 @@ describe('paperlessApiRequestAllItems', () => {
 
   it('stops pagination when next is null', async () => {
     const singlePage = { count: 2, next: null, previous: null, results: [{ id: 10 }, { id: 11 }] };
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValueOnce(singlePage);
+    ctx.helpers.httpRequest.mockResolvedValueOnce(singlePage);
 
     const items = await paperlessApiRequestAllItems.call(ctx, 'GET', '/api/tags/');
 
-    expect(ctx.helpers.httpRequestWithAuthentication).toHaveBeenCalledTimes(1);
+    expect(ctx.helpers.httpRequest).toHaveBeenCalledTimes(1);
     expect(items).toHaveLength(2);
   });
 
@@ -213,7 +224,7 @@ describe('paperlessApiRequestAllItems', () => {
     const page1 = { count: 6, next: `${BASE_URL}/api/documents/?page=2`, previous: null, results: [{ id: 1 }, { id: 2 }, { id: 3 }] };
     const page2 = { count: 6, next: null, previous: null, results: [{ id: 4 }, { id: 5 }, { id: 6 }] };
 
-    ctx.helpers.httpRequestWithAuthentication
+    ctx.helpers.httpRequest
       .mockResolvedValueOnce(page1)
       .mockResolvedValueOnce(page2);
 
@@ -226,17 +237,17 @@ describe('paperlessApiRequestAllItems', () => {
   it('stops fetching further pages once limit is reached within a page', async () => {
     const page1 = { count: 10, next: `${BASE_URL}/api/documents/?page=2`, previous: null, results: [{ id: 1 }, { id: 2 }, { id: 3 }] };
 
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValueOnce(page1);
+    ctx.helpers.httpRequest.mockResolvedValueOnce(page1);
 
     const items = await paperlessApiRequestAllItems.call(ctx, 'GET', '/api/documents/', undefined, {}, 2);
 
-    expect(ctx.helpers.httpRequestWithAuthentication).toHaveBeenCalledTimes(1);
+    expect(ctx.helpers.httpRequest).toHaveBeenCalledTimes(1);
     expect(items).toHaveLength(2);
   });
 
   it('handles response with non-array results gracefully', async () => {
     const malformedPage = { count: 0, next: null, previous: null, results: null };
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValueOnce(malformedPage);
+    ctx.helpers.httpRequest.mockResolvedValueOnce(malformedPage);
 
     const items = await paperlessApiRequestAllItems.call(ctx, 'GET', '/api/documents/');
 
@@ -245,12 +256,12 @@ describe('paperlessApiRequestAllItems', () => {
 
   it('includes body on paginated POST requests', async () => {
     const page1 = { count: 2, next: null, previous: null, results: [{ id: 1 }] };
-    ctx.helpers.httpRequestWithAuthentication.mockResolvedValueOnce(page1);
+    ctx.helpers.httpRequest.mockResolvedValueOnce(page1);
     const body = { query: 'search term' };
 
     await paperlessApiRequestAllItems.call(ctx, 'POST', '/api/documents/selection_data/', body);
 
-    const callOptions = ctx.helpers.httpRequestWithAuthentication.mock.calls[0]![1];
+    const callOptions = ctx.helpers.httpRequest.mock.calls[0]![0];
     expect(callOptions.body).toEqual(body);
   });
 
@@ -266,7 +277,7 @@ describe('paperlessApiRequestAllItems', () => {
       response: { body: '{"detail":"Server error"}' },
     });
 
-    ctx.helpers.httpRequestWithAuthentication
+    ctx.helpers.httpRequest
       .mockResolvedValueOnce(page1)
       .mockRejectedValueOnce(networkError);
 
@@ -285,12 +296,12 @@ describe('transport error handling', () => {
     ctx.getNode.mockReturnValue(makeNodeStub() as ReturnType<IExecuteFunctions['getNode']>);
   });
 
-  it('maps DRF 400 field validation error {"field": ["msg"]} to NodeApiError', async () => {
+  it('maps DRF 400 field validation error to NodeApiError', async () => {
     const drfError = Object.assign(new Error('Bad Request'), {
       statusCode: 400,
       response: { body: JSON.stringify({ title: ['This field is required.'] }) },
     });
-    ctx.helpers.httpRequestWithAuthentication.mockRejectedValue(drfError);
+    ctx.helpers.httpRequest.mockRejectedValue(drfError);
 
     await expect(paperlessApiRequest.call(ctx, 'PATCH', '/api/documents/1/', {})).rejects.toBeInstanceOf(
       NodeApiError,
@@ -302,7 +313,7 @@ describe('transport error handling', () => {
       statusCode: 401,
       response: { body: '{"detail":"Authentication credentials were not provided."}' },
     });
-    ctx.helpers.httpRequestWithAuthentication.mockRejectedValue(unauthorizedError);
+    ctx.helpers.httpRequest.mockRejectedValue(unauthorizedError);
 
     await expect(paperlessApiRequest.call(ctx, 'GET', '/api/documents/')).rejects.toBeInstanceOf(
       NodeApiError,
@@ -314,7 +325,7 @@ describe('transport error handling', () => {
       statusCode: 403,
       response: { body: '{"detail":"You do not have permission to perform this action."}' },
     });
-    ctx.helpers.httpRequestWithAuthentication.mockRejectedValue(forbiddenError);
+    ctx.helpers.httpRequest.mockRejectedValue(forbiddenError);
 
     await expect(paperlessApiRequest.call(ctx, 'DELETE', '/api/documents/1/')).rejects.toBeInstanceOf(
       NodeApiError,
@@ -326,7 +337,7 @@ describe('transport error handling', () => {
       statusCode: 404,
       response: { body: '{"detail":"Not found."}' },
     });
-    ctx.helpers.httpRequestWithAuthentication.mockRejectedValue(notFoundError);
+    ctx.helpers.httpRequest.mockRejectedValue(notFoundError);
 
     await expect(paperlessApiRequest.call(ctx, 'GET', '/api/documents/999/')).rejects.toBeInstanceOf(
       NodeApiError,

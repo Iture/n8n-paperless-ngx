@@ -24,8 +24,9 @@ export class PaperlessNgxApi implements ICredentialType {
 			name: 'baseUrl',
 			type: 'string',
 			required: true,
-			default: 'http://localhost:8000',
-			description: 'URL of your Paperless-ngx instance',
+			default: 'http://localhost:8000/api',
+			placeholder: 'http://localhost:8000/api',
+			description: 'API URL of your Paperless-ngx instance (include /api)',
 		},
 	];
 
@@ -34,6 +35,7 @@ export class PaperlessNgxApi implements ICredentialType {
 		properties: {
 			headers: {
 				Authorization: '=Token {{$credentials.apiToken}}',
+				Accept: 'application/json',
 			},
 		},
 	};
@@ -41,9 +43,9 @@ export class PaperlessNgxApi implements ICredentialType {
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: '={{$credentials.baseUrl}}',
-			url: '/api/documents/',
+			url: '/documents/?page_size=1',
 			method: 'GET',
-			headers: { Accept: 'application/json; version=10' },
+			headers: { Accept: 'application/json' },
 		},
 	};
 }

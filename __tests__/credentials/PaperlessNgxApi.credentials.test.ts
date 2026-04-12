@@ -47,8 +47,8 @@ describe('PaperlessNgxApi credential', () => {
       expect(baseUrlProp?.type).toBe('string');
     });
 
-    it('baseUrl has default http://localhost:8000', () => {
-      expect(baseUrlProp?.default).toBe('http://localhost:8000');
+    it('baseUrl has default http://localhost:8000/api', () => {
+      expect(baseUrlProp?.default).toBe('http://localhost:8000/api');
     });
 
     it('baseUrl is required', () => {
@@ -86,16 +86,13 @@ describe('PaperlessNgxApi credential', () => {
       expect(testReq.request.method).toBe('GET');
     });
 
-    it('test request url is /api/documents/', () => {
-      expect(testReq.request.url).toBe('/api/documents/');
-    });
-
-    it('test request baseURL references credentials.baseUrl', () => {
+    it('test request hits /documents/ endpoint via baseURL', () => {
       expect(testReq.request.baseURL).toMatch(/\$credentials\.baseUrl/);
+      expect(testReq.request.url).toMatch(/\/documents\//);
     });
 
-    it('test request includes Accept header with API version', () => {
-      expect(testReq.request.headers).toMatchObject({ Accept: 'application/json; version=10' });
+    it('test request includes Accept header', () => {
+      expect(testReq.request.headers).toMatchObject({ Accept: 'application/json' });
     });
   });
 });

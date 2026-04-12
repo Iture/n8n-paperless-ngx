@@ -1,16 +1,13 @@
 /**
- * TypeScript interfaces for paperless-ngx API v10 response shapes.
+ * TypeScript interfaces for paperless-ngx API response shapes.
  * Based on API documentation: https://docs.paperless-ngx.com/api/
  */
-
-/** API version pinned to v10 (integer for Accept header construction). */
-export const API_VERSION = 10;
 
 /** Default page size matching paperless-ngx server default (src/paperless/views.py:60). */
 export const DEFAULT_PAGE_SIZE = 25;
 
-/** Accept header value required for all API requests. */
-export const PAPERLESS_API_VERSION_HEADER = `application/json; version=${API_VERSION}`;
+/** Accept header value for API requests — no version pin for broad compatibility. */
+export const PAPERLESS_ACCEPT_HEADER = 'application/json';
 
 // ---------------------------------------------------------------------------
 // Shared permission shape
